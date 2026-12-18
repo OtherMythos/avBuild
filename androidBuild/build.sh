@@ -32,6 +32,7 @@ BUILD_ENTITYX=true
 BUILD_COLIBRI=true
 BUILD_DETOUR=true
 BUILD_SDL2=true
+BUILD_SDL3=true
 BUILD_OPENALSOFT=true
 BUILD_LOTTIE=true
 
@@ -67,6 +68,10 @@ DETOUR_DIR="${START_DIR}/recastdetour"
 #SDL2
 SDL2_TARGET_BRANCH="release-2.32.8"
 SDL2_DIR="${START_DIR}/SDL2"
+
+#SDL3
+SDL3_TARGET_BRANCH="release-3.4.22"
+SDL3_DIR="${START_DIR}/SDL3"
 
 #OpenALSoft
 OPENALSOFT_TARGET_BRANCH="1.22.2"
@@ -292,6 +297,28 @@ if [ $BUILD_SDL2 = true ]; then
 
 else
     echo "Skipping SDL2 build"
+fi
+
+#SDL3
+#SDL_SYSTEM_ICONV=FALSE skips SDL3's iconv check, so it doesn't need the SDL2 iconv patch.
+if [ $BUILD_SDL3 = true ]; then
+    echo "building SDL3"
+    cd $START_DIR
+
+    git clone --branch ${SDL3_TARGET_BRANCH} https://github.com/libsdl-org/SDL.git ${SDL3_DIR} || exit 1
+    cd ${SDL3_DIR}
+    mkdir -p build/${CMAKE_BUILD_TYPE}
+    cd build/${CMAKE_BUILD_TYPE}
+    cmake ${CMAKE_BUILD_SETTINGS} -DCMAKE_INSTALL_PREFIX=${INSTALL_DIR}/SDL3 -DANDROID_PLATFORM=33 -DSDL_OPENGLES=FALSE -DSDL_OPENGL=FALSE -DSDL_HIDAPI=TRUE -DSDL_HAPTIC=TRUE -DSDL_SYSTEM_ICONV=FALSE -DSDL_AUDIO=FALSE -DSDL_STATIC=TRUE -DSDL_SHARED=FALSE -DSDL_TEST_LIBRARY=FALSE -DSDL_ANDROID_JAR=FALSE ../..
+    make -j${NUM_THREADS} || exit 1
+    make install
+
+    #These files are used by the android project.
+    rm -rf ${INSTALL_DIR}/SDL3/java
+    cp -r ${SDL3_DIR}/android-project/app/src/main/java ${INSTALL_DIR}/SDL3/java
+
+else
+    echo "Skipping SDL3 build"
 fi
 
 #OpenALSoft

@@ -21,6 +21,7 @@ SET BUILD_ENTITYX=true
 SET BUILD_COLIBRI=true
 SET BUILD_DETOUR=true
 SET BUILD_SDL2=true
+SET BUILD_SDL3=true
 SET BUILD_OPENALSOFT=true
 SET BUILD_NFD=true
 SET BUILD_LOTTIE=true
@@ -64,6 +65,10 @@ SET "DETOUR_DIR=%START_DIR%\recastdetour"
 ::SDL2
 SET SDL2_TARGET_BRANCH="release-2.32.8"
 SET SDL2_DIR="%START_DIR%\SDL2"
+
+::SDL3
+SET SDL3_TARGET_BRANCH="release-3.4.22"
+SET SDL3_DIR="%START_DIR%\SDL3"
 
 ::OpenALSoft
 SET "OPENALSOFT_TARGET_BRANCH=1.22.2"
@@ -317,6 +322,21 @@ IF %BUILD_SDL2% equ true (
     mkdir "build/%CMAKE_BUILD_TYPE%"
     cd "build/%CMAKE_BUILD_TYPE%"
     cmake %CMAKE_BUILD_SETTINGS% -DCMAKE_INSTALL_PREFIX=%INSTALL_DIR%/SDL2 ../..
+    cmake --build . %CMAKE_CONFIG_SETTINGS%
+    cmake --build . --target install %CMAKE_CONFIG_SETTINGS%
+)
+
+cd %INSTALL_DIR%
+
+::SDL3
+IF %BUILD_SDL3% equ true (
+    echo "building SDL3"
+
+    git clone --branch %SDL3_TARGET_BRANCH% https://github.com/libsdl-org/SDL.git %SDL3_DIR%
+    cd %SDL3_DIR%
+    mkdir "build/%CMAKE_BUILD_TYPE%"
+    cd "build/%CMAKE_BUILD_TYPE%"
+    cmake %CMAKE_BUILD_SETTINGS% -DCMAKE_INSTALL_PREFIX=%INSTALL_DIR%/SDL3 -DSDL_TEST_LIBRARY=FALSE ../..
     cmake --build . %CMAKE_CONFIG_SETTINGS%
     cmake --build . --target install %CMAKE_CONFIG_SETTINGS%
 )

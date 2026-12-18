@@ -35,6 +35,7 @@ BUILD_ENTITYX=true
 BUILD_COLIBRI=true
 BUILD_DETOUR=true
 BUILD_SDL2=true
+BUILD_SDL3=true
 BUILD_OPENALSOFT=true
 BUILD_LOTTIE=true
 
@@ -70,6 +71,10 @@ DETOUR_DIR="${START_DIR}/recastdetour"
 #SDL2
 SDL2_TARGET_BRANCH="release-2.32.8"
 SDL2_DIR="${START_DIR}/SDL2"
+
+#SDL3
+SDL3_TARGET_BRANCH="release-3.4.22"
+SDL3_DIR="${START_DIR}/SDL3"
 
 #OpenALSoft
 OPENALSOFT_TARGET_BRANCH="1.24.3"
@@ -296,6 +301,24 @@ if [ $BUILD_SDL2 = true ]; then
     cp -r ${SDL2_DIR}/src/ ${INSTALL_DIR}/SDL2/src
 else
     echo "Skipping SDL2 build"
+fi
+
+#SDL3
+#SDL3's main is header only, so unlike SDL2 no sources need copying.
+if [ $BUILD_SDL3 = true ]; then
+    echo "building SDL3"
+    cd $START_DIR
+
+    git clone --branch ${SDL3_TARGET_BRANCH} https://github.com/libsdl-org/SDL.git ${SDL3_DIR}
+    cd ${SDL3_DIR}
+    mkdir -p build/${CMAKE_BUILD_TYPE}
+    cd build/${CMAKE_BUILD_TYPE}
+
+    ${CMAKE_EXEC} ${CMAKE_BUILD_SETTINGS} -DCMAKE_INSTALL_PREFIX=${INSTALL_DIR}/SDL3 -DSDL_SHARED=FALSE -DSDL_STATIC=TRUE -DSDL_HIDAPI=OFF -DSDL_TEST_LIBRARY=FALSE ../..
+    xcodebuild -configuration ${CMAKE_BUILD_TYPE} -scheme ALL_BUILD -project SDL3.xcodeproj -destination generic/platform=iOS
+    xcodebuild -configuration ${CMAKE_BUILD_TYPE} -scheme install -project SDL3.xcodeproj -destination generic/platform=iOS
+else
+    echo "Skipping SDL3 build"
 fi
 
 #OpenALSoft
